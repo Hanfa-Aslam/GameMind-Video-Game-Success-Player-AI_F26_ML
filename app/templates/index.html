@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameMind</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="masthead">
+        <div class="issue">ML Semester Project &middot; Trained on Steam Store Games</div>
+        <h1>GameMind</h1>
+        <p class="tagline">Describe a game before launch and see if it is likely to become a hit.</p>
+    </header>
+
+    <main class="layout">
+        <form method="post" class="panel">
+            <section>
+                <h2><span>01</span> Basics</h2>
+                <div class="fields">
+                    <label>Price (USD)
+                        <input type="number" name="price" step="0.01" min="0" value="{{ form.get('price', '') }}">
+                    </label>
+                    <label>Age rating
+                        <select name="required_age">
+                            {% for age in [0, 3, 7, 12, 16, 18] %}
+                            <option value="{{ age }}" {% if form.get('required_age') == age|string %}selected{% endif %}>{{ age }}+</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Release month
+                        <select name="release_month">
+                            {% for m in ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+                            <option value="{{ loop.index }}" {% if form.get('release_month') == loop.index|string %}selected{% endif %}>{{ m }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Achievements
+                        <input type="number" name="achievements" min="0" value="{{ form.get('achievements', '') }}">
+                    </label>
+                    <label>Number of tags
+                        <input type="number" name="num_tags" min="0" max="20" value="{{ form.get('num_tags', '') }}">
+                    </label>
+                </div>
+            </section>
+
+            <section>
+                <h2><span>02</span> Features &amp; platforms</h2>
+                <div class="chips">
+                    {% for key, name in flags.items() %}
+                    <input type="checkbox" id="{{ key }}" name="{{ key }}" value="1" {% if key in form %}checked{% endif %}>
+                    <label for="{{ key }}">{{ name }}</label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section>
+                <h2><span>03</span> Genres</h2>
+                <div class="chips">
+                    {% for key, name in genres.items() %}
+                    <input type="checkbox" id="{{ key }}" name="{{ key }}" value="1" {% if key in form %}checked{% endif %}>
+                    <label for="{{ key }}">{{ name }}</label>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <button type="submit">Predict</button>
+        </form>
+
+        <aside class="panel result">
+            {% if result %}
+                <div class="stamp {{ 'hit' if result.hit else 'flop' }}">{{ 'Hit' if result.hit else 'Flop' }}</div>
+
+                <div class="stat">
+                    <div class="stat-label">Chance of being a hit</div>
+                    <div class="stat-value">{{ result.prob }}%</div>
+                    <div class="meter"><span style="width: {{ result.prob }}%"></span></div>
+                </div>
+
+                <div class="stat">
+                    <div class="stat-label">Expected number of ratings</div>
+                    <div class="stat-value">~{{ "{:,}".format(result.ratings) }}</div>
+                </div>
+
+                <h3>What drove this prediction</h3>
+                <div class="factors">
+                    {% for f in result.factors %}
+                    <div class="factor">
+                        <span class="factor-name">{{ f.name }}</span>
+                        <div class="track">
+                            <span class="bar {{ 'up' if f.value > 0 else 'down' }}" style="width: {{ f.width }}%"></span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="legend"><span>&larr; towards flop</span><span>towards hit &rarr;</span></div>
+            {% else %}
+                <div class="empty">
+                    <p>No prediction yet.</p>
+                    <p>Fill in the details on the left and press <strong>Predict</strong>.</p>
+                </div>
+            {% endif %}
+        </aside>
+    </main>
+
+    <footer>Random Forest for hit/flop &middot; Ridge Regression for popularity &middot; SHAP for explanations</footer>
+</body>
+</html>
