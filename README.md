@@ -1,5 +1,7 @@
 This project predicts whether a PC game on steam is likely to become hit using the details a developer decides before launch ( price, genre, platform, features). It also predicts the game's popularity and explains each prediction with SHAP.
+
 Dataset: Steam Store Games (Clean dataset) by Nik Davis, Kaggle: https://www.kaggle.com/datasets/nikdavis/steam-store-games. 
+
 About 27,000 Steam games up to 2019 (about 26,800 after cleaning). A game is labelled a **hit** if it has at least 20,000 owners and at least 75% positive ratings (about 17% of games).
 
 ## Project Structure
